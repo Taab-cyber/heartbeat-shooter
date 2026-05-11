@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <meta name="description" content="Heartbeat — Your heart is the weapon. Shoot them all." />
+  <title>Heartbeat — Heart Shooter</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💓</text></svg>">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div id="game-container">
+    <!-- Main game canvas -->
+    <canvas id="game-canvas"></canvas>
+
+    <!-- ============ ENTRY SCREEN ============ -->
+    <div id="entry-screen" class="screen active">
+      <div class="entry-content">
+        <div class="bg-pulse-1"></div>
+        <div class="bg-pulse-2"></div>
+        <div class="bg-pulse-3"></div>
+        <h1 class="game-title">
+          <span class="title-icon">
+            <svg viewBox="0 0 100 100" class="title-heart-svg"><path d="M50 88C25 65 5 50 5 30 5 15 18 5 30 5c8 0 15 5 20 13C55 10 62 5 70 5c12 0 25 10 25 25 0 20-20 35-45 58Z" fill="currentColor"/></svg>
+          </span>
+          <span class="title-text">Heartbeat</span>
+        </h1>
+        <p class="subtitle">your heart is the weapon</p>
+        <p class="subtitle universe-tease" style="color: var(--cyan-neon); font-style: italic; letter-spacing: 2px;">play to receive a message from the universe...</p>
+        <div class="how-to-play">
+          <span>🖱️ Move</span>
+          <span>🔫 Click to Shoot</span>
+          <span>💔 Don't let them pass</span>
+        </div>
+        <button id="start-btn" class="start-button">
+          <span class="btn-pulse-ring"></span>
+          <span class="btn-text">START</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ============ HUD (overlays game canvas) ============ -->
+    <div id="hud" class="hidden">
+      <div class="hud-left">
+        <div class="hud-item">
+          <span class="hud-label">SCORE</span>
+          <span class="hud-value" id="hud-score">0</span>
+        </div>
+      </div>
+      <div class="hud-center">
+        <div class="hud-item">
+          <span class="hud-value wave-val" id="hud-wave">WAVE 1</span>
+        </div>
+      </div>
+      <div class="hud-right">
+        <div class="hud-item">
+          <span class="hud-label">COMBO</span>
+          <span class="hud-value combo-val" id="hud-combo">0</span>
+          <span class="hud-multiplier" id="hud-multi">×1</span>
+        </div>
+      </div>
+      <!-- Lives bar -->
+      <div class="lives-bar" id="lives-bar"></div>
+      <!-- Power-up indicator -->
+      <div class="powerup-indicator" id="powerup-indicator"></div>
+    </div>
+
+    <!-- ============ WAVE ANNOUNCEMENT ============ -->
+    <div id="wave-announce" class="wave-announce hidden">
+      <span class="wave-number" id="wave-number">WAVE 1</span>
+      <span class="wave-sub" id="wave-sub">survive</span>
+    </div>
+
+    <!-- ============ GAME OVER SCREEN ============ -->
+    <div id="gameover-screen" class="screen">
+      <div class="gameover-content">
+        <div class="go-heart-shatter">
+          <svg viewBox="0 0 120 120" class="shattered-heart">
+            <path class="shard shard-1" d="M60 10L45 40L60 55Z" fill="#ff1744"/>
+            <path class="shard shard-2" d="M60 10L75 35L60 55Z" fill="#e01540"/>
+            <path class="shard shard-3" d="M45 40L20 25L35 55Z" fill="#c4001d"/>
+            <path class="shard shard-4" d="M75 35L100 25L85 55Z" fill="#ff4569"/>
+            <path class="shard shard-5" d="M35 55L60 100L60 55Z" fill="#d40030"/>
+            <path class="shard shard-6" d="M85 55L60 100L60 55Z" fill="#ff2255"/>
+          </svg>
+        </div>
+        <h2 class="gameover-title">HEARTBREAK</h2>
+        <div class="stats-grid">
+          <div class="stat-card"><span class="stat-label">SCORE</span><span class="stat-value" id="final-score">0</span></div>
+          <div class="stat-card"><span class="stat-label">BEST</span><span class="stat-value" id="best-score">0</span></div>
+          <div class="stat-card"><span class="stat-label">WAVE</span><span class="stat-value" id="final-wave">0</span></div>
+          <div class="stat-card"><span class="stat-label">KILLS</span><span class="stat-value" id="final-kills">0</span></div>
+          <div class="stat-card"><span class="stat-label">ACCURACY</span><span class="stat-value" id="final-accuracy">0%</span></div>
+          <div class="stat-card"><span class="stat-label">MAX COMBO</span><span class="stat-value" id="final-combo">0</span></div>
+        </div>
+        <div class="new-record hidden" id="new-record">★ NEW RECORD ★</div>
+
+        <!-- Oracle Section -->
+        <div class="love-prediction universe-oracle" id="universe-oracle">
+          <div class="prediction-header">
+            <span class="prediction-icon">🌌</span>
+            <span class="prediction-title">THE UNIVERSE SAYS</span>
+          </div>
+          <div class="prediction-body">
+            <p class="universe-message" id="universe-message">Everything is unfolding perfectly.</p>
+            <p class="pred-quote" id="pred-universe-quote">"Trust the timing."</p>
+          </div>
+        </div>
+
+        <button id="retry-btn" class="retry-button">RETRY</button>
+      </div>
+    </div>
+
+    <!-- Flash overlay -->
+    <div id="screen-flash"></div>
+  </div>
+
+  <script type="module" src="/main.js"></script>
+</body>
+</html>
